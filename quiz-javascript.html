@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Quiz JavaScript</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background:linear-gradient(120deg, #0a1a2f, #123a6f);
+        color: #fff;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+    }
+
+    .quiz-container {
+        background: #ffffff;
+        color: #333;
+        width: 450px;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    h2 {
+        margin-bottom: 10px;
+    }
+
+    .timer {
+        font-weight: bold;
+        color: #e63946;
+        margin-bottom: 15px;
+        text-align: right;
+    }
+
+    .answers button {
+        display: block;
+        width: 100%;
+        padding: 10px;
+        margin: 8px 0;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        background: #f1f1f1;
+        transition: 0.3s;
+    }
+
+    .answers button:hover {
+        background: #a8dadc;
+    }
+
+    .answers button.correct {
+        background: #2ecc71;
+        color: #fff;
+    }
+
+    .answers button.wrong {
+        background: #e63946;
+        color: #fff;
+    }
+
+    .score {
+        text-align: center;
+        font-size: 20px;
+    }
+
+    .message {
+        margin-top: 15px;
+        font-size: 18px;
+        font-weight: bold;
+        color: #1d3557;
+    }
+</style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div class="timer">⏱ Temps : <span id="time">15</span>s</div>
+    <h2 id="question"></h2>
+    <div class="answers" id="answers"></div>
+</div>
+
+<script>
+const quiz = [
+    {
+        q: "JavaScript est un langage ?",
+        a: ["De style", "De programmation", "De base de données", "De design"],
+        c: 1
+    },
+    {
+        q: "Comment déclare-t-on une variable en JavaScript ?",
+        a: ["var", "let", "const", "Toutes les réponses"],
+        c: 3
+    },
+    {
+        q: "Quel symbole termine une instruction ?",
+        a: [" :", ".", ";", ","],
+        c: 2
+    },
+    {
+        q: "Quelle fonction affiche un message dans la console ?",
+        a: ["alert()", "console.log()", "print()", "msg()"],
+        c: 1
+    },
+    {
+        q: "Quel type de donnée est 'true' ?",
+        a: ["String", "Number", "Boolean", "Object"],
+        c: 2
+    },
+    {
+        q: "Comment écrire une condition ?",
+        a: ["if x > 5", "if (x > 5)", "if x => 5", "if [x > 5]"],
+        c: 1
+    },
+    {
+        q: "Quelle boucle permet de répéter une action ?",
+        a: ["loop", "repeat", "for", "again"],
+        c: 2
+    },
+    {
+        q: "Comment écrire un commentaire sur une ligne ?",
+        a: ["<!-- -->", "/* */", "//", "#"],
+        c: 2
+    },
+    {
+        q: "Quel mot-clé retourne une valeur ?",
+        a: ["send", "return", "give", "output"],
+        c: 1
+    },
+    {
+        q: "JavaScript s’exécute principalement ?",
+        a: ["Sur le serveur", "Dans le navigateur", "Dans le HTML", "Dans le CSS"],
+        c: 1
+    }
+];
+
+let index = 0;
+let score = 0;
+let time = 15;
+let timer;
+
+const questionEl = document.getElementById("question");
+const answersEl = document.getElementById("answers");
+const timeEl = document.getElementById("time");
+
+function startQuiz() {
+    showQuestion();
+    startTimer();
+}
+
+function startTimer() {
+    time = 15;
+    timeEl.textContent = time;
+    timer = setInterval(() => {
+        time--;
+        timeEl.textContent = time;
+        if (time === 0) {
+            clearInterval(timer);
+            nextQuestion();
+        }
+    }, 1000);
+}
+
+function showQuestion() {
+    const q = quiz[index];
+    questionEl.textContent = q.q;
+    answersEl.innerHTML = "";
+
+    q.a.forEach((answer, i) => {
+        const btn = document.createElement("button");
+        btn.textContent = answer;
+        btn.onclick = () => checkAnswer(i, btn);
+        answersEl.appendChild(btn);
+    });
+}
+
+function checkAnswer(i, btn) {
+    clearInterval(timer);
+    const buttons = answersEl.querySelectorAll("button");
+
+    if (i === quiz[index].c) {
+        btn.classList.add("correct");
+        score++;
+    } else {
+        btn.classList.add("wrong");
+        buttons[quiz[index].c].classList.add("correct");
+    }
+
+    setTimeout(nextQuestion, 1000);
+}
+
+function nextQuestion() {
+    index++;
+    if (index < quiz.length) {
+        showQuestion();
+        startTimer();
+    } else {
+        showScore();
+    }
+}
+
+function showScore() {
+    let message = score >= 6
+        ? "🎉 Félicitations ! Tu as de bonnes bases en JavaScript !"
+        : "💪 Courage ! Continue à pratiquer le JavaScript.";
+
+    document.querySelector(".quiz-container").innerHTML = `
+        <div class="score">
+            Quiz JavaScript terminé 🚀<br><br>
+            Score : <strong>${score} / ${quiz.length}</strong>
+            <div class="message">${message}</div>
+        </div>
+    `;
+}
+
+startQuiz();
+</script>
+
+</body>
+</html>
